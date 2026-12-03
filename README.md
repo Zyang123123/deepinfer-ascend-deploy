@@ -1,5 +1,15 @@
 # DeepInfer 快速部署指南（Ascend 950DT）
 
+## 2026-12 单机八卡 28 核融合部署
+
+[下载 DeepInfer 950DT 28 核部署 skill](deepinfer-950dt-28core.zip)。此包固定 DeepInfer `68f0edbe` 和 DeepGEMM `d306de12`，使用 CANN 9.3.0.P257、GCC 14 和 Python 3.12。包内提供源码构建、wheel 部署、MegaMoE / MegaMHC / decode WV/O 数值回归、128K 离线压测和八卡 profiling 脚本。
+
+解压后从 `deepinfer-950dt-28core/SKILL.md` 开始。使用 Codex 时，将整个 `deepinfer-950dt-28core` 目录放入 `~/.codex/skills/`，在新会话中输入 `$deepinfer-950dt-28core`。28 核已有八卡真机数值和设备时间线记录，32、36 核的验证覆盖离线编译和链接。
+
+压缩包 SHA-256 为 `983a082561781fb0488df1c8e54c26ab4f4d1791bc3a70f839e6faffdd881998`。归档内的 `SHA256SUMS` 可用于核对展开后的文件。
+
+## 早期 CANN 9.2 部署流程
+
 目标：在 **8×Ascend950DT（28 AIC/56 AIV，每卡96 GiB HBM）** 上尽快跑通 DeepSeek-V4.1-Flash 离线推理。
 
 使用附件：[部署补丁与脚本包](deepinfer-ascend-deploy.zip)。无需安装 Codex，解压后直接使用。本文适用于该硬件和指定源码版本；其他型号不能直接照搬补丁。
