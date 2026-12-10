@@ -1,0 +1,17 @@
+diff --git a/deepinfer/model_executor/models/deepseek.py b/deepinfer/model_executor/models/deepseek.py
+index 8e066d1..1a2a917 100644
+--- a/deepinfer/model_executor/models/deepseek.py
++++ b/deepinfer/model_executor/models/deepseek.py
+@@ -278,6 +278,12 @@ class DeepseekForCausalLM(nn.Module):
+         head_module = model.module.module[cfg.num_hidden_layers + 1]
+         assert isinstance(head_module, MainPredictHeadHC), f"{type(head_module)=}"
+ 
++        if envs.DEEPINFER_ACCELERATOR == "ascend":
++            import deep_gemm
++            _sms = deep_gemm.get_num_sms()
++            if _sms > 32:
++                _sms = 32
++            deep_gemm.set_num_sms(_sms)
+         self.model = DeepseekModel(
+             model.module.module[: cfg.num_hidden_layers + 1],
+             head_module,

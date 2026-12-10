@@ -200,3 +200,31 @@ python scripts/run_benchmark_suite.py
 - 对齐的是 Default/total 公式，离线引擎时间不等于 HTTP 客户端时间。
 
 在安装完整部署包后的仓库中运行 `python scripts/test_configurable_benchmark.py` 可验证统计逻辑。已有原始三组记录时，可运行 `python scripts/export_aisbench_aligned.py logs/<suite目录>` 生成对齐版 CSV/JSON，无需重跑推理。
+
+## 36 核 950DT：32 核 MegaMoE 运行验证（9bd9cf2 早期流程）
+
+官方 MegaMoE 按 32 AIC / 64 AIV 拓扑设计。36 核 950DT 不直接按 36 核运行，而是在模型构造前把 DeepGEMM/MegaMoE 向下限制到 32 核，优先走 MegaMoE；4 个 AI Core 闲置。
+
+适用早期 CANN 9.2 / 9bd9cf2 流程：
+
+1. 按上文“早期 CANN 9.2 部署流程”完成 `deepinfer-ascend-deploy.zip` 补丁与构建；
+2. 应用本仓库新增的 32 核 cap 补丁：
+
+```bash
+cd "$DEEPINFER_ROOT"
+git apply /path/to/deepinfer-ascend-deploy/patches/950dt-32core-cap.patch
+```
+
+3. 使用 32 核配置跑自定义用例或 16 用例 suite：
+
+```bash
+bash scripts/run_configurable_32c.sh \
+  --input-len 32768 --output-len 512 \
+  --num-requests 32 --max-concurrency 32
+
+python scripts/run_benchmark_suite_32c.py
+```
+
+运行日志中应出现 `Created DeepGEMM ... SymmetricBuffer`，说明走的是 MegaMoE。16 用例（1k–128k × 512/1024，32 请求/32 并发）在 8×950DT 36 核环境验证为 16/16 success，128k 未 OOM。
+
+> 该补丁面向 9bd9cf2 早期流程；2026-12 的 28 核包（DeepInfer `68f0edbe`）不适用。32 核脚本会设置 `DEEPINFER_USERBUFFER_COMM_SMS=32`、`DEEPGEMM_NUM_SMS=32`；HCCL 网卡/IP 仍按本机环境覆盖。

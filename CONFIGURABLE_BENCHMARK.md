@@ -124,3 +124,17 @@ python -m py_compile benchmark_configurable.py run_benchmark_suite.py
 
 已通过指标公式、并发 12 非均分、请求数完整性、异步完成模拟、同时间完成/提交事件和失败记录校验。
 三组闭环请求均已通过 NPU 实测，无 OOM 或推理报错；测量期均无新增 JIT 编译。逐请求长度和进程采样通过 audit_benchmark_results.py 核验。此结论针对本报告的模型、机器和配置，不代表任意模型或并发下均满足容量要求。
+
+## 950DT 32 核（36 核向下兼容）16 用例 suite
+
+```bash
+python scripts/run_benchmark_suite_32c.py
+```
+
+- 输入：1k、2k、4k、8k、16k、32k、64k、128k
+- 输出：512、1024
+- 请求数 / 最大并发：32 / 32
+- 每用例独立加载模型，闭环请求
+- 结果目录：`logs/suite-32c-时间/`
+
+该 suite 调用 `scripts/run_configurable_32c.sh`，后者设置 `DEEPINFER_USERBUFFER_COMM_SMS=32`、`DEEPGEMM_NUM_SMS=32`。需要先应用 `patches/950dt-32core-cap.patch`，确保模型构造前已把 DeepGEMM/MegaMoE 限制到 32 核。
