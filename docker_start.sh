@@ -31,5 +31,5 @@ docker run -u root -it -d --name "${NAME}" --net=host --pid=host --shm-size=500g
     -v /lib/route.conf:/lib/route.conf:ro \
     -v /usr/local/Ascend/driver:/usr/local/Ascend/driver \
     -w /home \
-    "${IMAGES_ID}" \
-    bash
+    --entrypoint /bin/bash \
+    "${IMAGES_ID}"
